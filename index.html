@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttendX — Employee Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── VARIABLES ─────────────────────────────────────── */
+    :root {
+      --red:       #D32F2F;
+      --red-dark:  #B71C1C;
+      --red-light: #FFEBEE;
+      --white:     #FFFFFF;
+      --ink:       #212121;
+      --ink-soft:  #5A5A5A;
+      --ink-faint: #F5F5F5;
+      --success:   #2E7D32;
+      --success-bg:#E8F5E9;
+      --warn:      #E65100;
+      --warn-bg:   #FFF3E0;
+      --radius:    12px;
+      --shadow:    0 8px 32px rgba(33,33,33,.10);
+    }
+
+    /* ── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ink-faint);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── UTILITY ────────────────────────────────────────── */
+    .hidden { display: none !important; }
+
+    /* ── CARD WRAPPER ───────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+      margin: 24px 16px;
+      overflow: hidden;
+    }
+
+    /* ── CARD HEADER ────────────────────────────────────── */
+    .card-header {
+      background: var(--red);
+      padding: 32px 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header::before {
+      content: "";
+      position: absolute;
+      right: -24px; top: -24px;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .card-header::after {
+      content: "";
+      position: absolute;
+      right: 32px; bottom: -48px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      color: var(--white);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+    .logo span { color: rgba(255,255,255,.55); }
+    .card-subtitle {
+      color: rgba(255,255,255,.75);
+      font-size: .85rem;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    /* ── CARD BODY ──────────────────────────────────────── */
+    .card-body { padding: 32px; }
+
+    /* ── FORM ELEMENTS ──────────────────────────────────── */
+    label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #E0E0E0;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+      background: var(--white);
+      outline: none;
+      transition: border-color .2s;
+    }
+    input[type="text"]:focus { border-color: var(--red); }
+    input[type="text"]::placeholder { color: #BDBDBD; }
+
+    /* ── BUTTONS ────────────────────────────────────────── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, opacity .2s, transform .1s;
+      letter-spacing: .03em;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      margin-top: 20px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); }
+
+    .btn-checkin {
+      background: var(--red);
+      color: var(--white);
+    }
+    .btn-checkin:hover:not(:disabled) { background: var(--red-dark); }
+
+    .btn-checkout {
+      background: var(--white);
+      color: var(--red);
+      border: 2px solid var(--red);
+    }
+    .btn-checkout:hover:not(:disabled) { background: var(--red-light); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--ink-soft);
+      border: 2px solid #E0E0E0;
+      font-size: .85rem;
+      padding: 10px;
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--ink-soft); }
+
+    /* ── TOASTS / ALERTS ────────────────────────────────── */
+    .alert {
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: .875rem;
+      font-weight: 500;
+      margin-top: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+    }
+    .alert-error   { background: #FFEBEE; color: #C62828; }
+    .alert-success { background: var(--success-bg); color: var(--success); }
+    .alert-info    { background: var(--warn-bg); color: var(--warn); }
+    .alert-icon    { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ── EMPLOYEE INFO BAR ──────────────────────────────── */
+    .emp-bar {
+      background: var(--ink-faint);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .emp-avatar {
+      width: 40px; height: 40px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .emp-info { flex: 1; }
+    .emp-name  { font-weight: 600; font-size: .95rem; }
+    .emp-id    { font-size: .78rem; color: var(--ink-soft); }
+    .btn-logout {
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      cursor: pointer;
+      font-size: .8rem;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background .15s, color .15s;
+    }
+    .btn-logout:hover { background: var(--red-light); color: var(--red); }
+
+    /* ── STATUS CHIPS ───────────────────────────────────── */
+    .status-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .chip {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .chip-done  { background: var(--success-bg); color: var(--success); }
+    .chip-pend  { background: var(--ink-faint);  color: var(--ink-soft); }
+
+    /* ── DATE/TIME DISPLAY ──────────────────────────────── */
+    .datetime-bar {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .datetime-date {
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--ink-soft);
+    }
+    .datetime-time {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    /* ── DIVIDER ────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: #EEEEEE;
+      margin: 20px 0;
+    }
+
+    /* ── CAMERA SECTION ─────────────────────────────────── */
+    .camera-wrap {
+      margin: 16px 0;
+    }
+    .camera-label {
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .camera-preview {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--ink-faint);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #DDD;
+    }
+    .camera-preview video,
+    .camera-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .camera-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #BDBDBD;
+    }
+    .camera-placeholder-icon { font-size: 2.5rem; }
+    .camera-placeholder-text { font-size: .8rem; }
+    .camera-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .camera-actions .btn-outline { flex: 1; }
+
+    /* ── GPS BADGE ──────────────────────────────────────── */
+    .gps-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: .75rem;
+      color: var(--ink-soft);
+      background: var(--ink-faint);
+      padding: 5px 10px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .gps-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #BDBDBD;
+      flex-shrink: 0;
+    }
+    .gps-dot.active { background: var(--success); animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: .4; }
+    }
+
+    /* ── LOADING SPINNER ────────────────────────────────── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: #FFF;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+    .spinner-dark {
+      border-color: rgba(211,47,47,.25);
+      border-top-color: var(--red);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PAGE FADE IN ───────────────────────────────────── */
+    .page-enter {
+      animation: fadeUp .3s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    .card-footer {
+      text-align: center;
+      padding: 0 32px 24px;
+      font-size: .73rem;
+      color: #BDBDBD;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="loginPage" class="card page-enter">
+
+  <div class="card-header">
+    <div class="logo">Attend<span>X</span></div>
+    <div class="card-subtitle">Employee Attendance System</div>
+  </div>
+
+  <div class="card-body">
+    <label for="employeeIdInput">Employee ID</label>
+    <input
+      type="text"
+      id="employeeIdInput"
+      placeholder="Enter your Employee ID"
+      autocomplete="off"
+      autocapitalize="off"
+    />
+
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">
+      Log In
+    </button>
+
+    <div id="loginAlert" class="hidden"></div>
+  </div>
+
+  <div class="card-footer">Powered by AttendX &nbsp;·&nbsp; v1.0</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ATTENDANCE PAGE
+════════════════════════════════════════════════════════════ -->
+<div id="attendancePage" class="card hidden">
+
+  <div class="card-header">
+    <div class="logo">Attend<span>X</span></div>
+    <div class="card-subtitle">Mark your attendance</div>
+  </div>
+
+  <div class="card-body">
+
+    <!-- Employee bar -->
+    <div class="emp-bar">
+      <div class="emp-avatar" id="empAvatar">–</div>
+      <div class="emp-info">
+        <div class="emp-name" id="empName">–</div>
+        <div class="emp-id"   id="empIdDisplay">–</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+
+    <!-- Live clock -->
+    <div class="datetime-bar">
+      <div class="datetime-date" id="liveDate">–</div>
+      <div class="datetime-time" id="liveTime">–</div>
+    </div>
+
+    <!-- Status chips -->
+    <div class="status-row">
+      <div class="chip chip-pend" id="chipCheckIn">Check-In —</div>
+      <div class="chip chip-pend" id="chipCheckOut">Check-Out —</div>
+    </div>
+
+    <!-- GPS badge -->
+    <div>
+      <span class="gps-badge">
+        <span class="gps-dot" id="gpsDot"></span>
+        <span id="gpsText">Acquiring GPS…</span>
+      </span>
+    </div>
+
+    <!-- Camera (only for Check-In) -->
+    <div class="camera-wrap" id="cameraSection">
+      <span class="camera-label">Check-In Photo</span>
+      <div class="camera-preview" id="cameraPreview">
+        <video id="videoEl" autoplay playsinline></video>
+        <div class="camera-placeholder hidden" id="cameraPlaceholder">
+          <span class="camera-placeholder-icon">📷</span>
+          <span class="camera-placeholder-text">No photo captured</span>
+        </div>
+        <img id="capturedImg" class="hidden" alt="Captured photo" />
+      </div>
+      <div class="camera-actions">
+        <button class="btn btn-outline" id="captureBtn" onclick="capturePhoto()">📸 Capture</button>
+        <button class="btn btn-outline" id="retakeBtn"  onclick="retakePhoto()" style="display:none">🔄 Retake</button>
+        <label class="btn btn-outline" style="cursor:pointer">
+          📁 Upload
+          <input type="file" accept="image/*" id="uploadInput" onchange="handleUpload(event)" style="display:none" />
+        </label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Action buttons -->
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <button class="btn btn-checkin"  id="checkInBtn"  onclick="doCheckIn()">Check In</button>
+      <button class="btn btn-checkout" id="checkOutBtn" onclick="doCheckOut()">Check Out</button>
+    </div>
+
+    <div id="attendAlert" class="hidden"></div>
+  </div>
+
+  <div class="card-footer">AttendX &nbsp;·&nbsp; v1.0</div>
+</div>
+
+<!-- hidden canvas for photo capture -->
+<canvas id="snapCanvas" style="display:none"></canvas>
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+  // ── CONFIG ─────────────────────────────────────────────
+  // Paste your deployed Apps Script Web App URL here:
+  var API_URL = "https://script.google.com/macros/s/AKfycbwQDcWB-MGyIffZcDj1dj7d0ZNmMZ6z8-c2XU_TxIpUx9-WRbBiVO3TGtNBVd__wNmI/exec";
+  // ───────────────────────────────────────────────────────
+
+  // App state
+  var state = {
+    employeeId:  null,
+    employeeName: null,
+    gpsLat:      null,
+    gpsLng:      null,
+    gpsReady:    false,
+    photoBase64: null,
+    stream:      null,
+    checkedIn:   false,
+    checkedOut:  false,
+  };
+
+  // ── BOOT ───────────────────────────────────────────────
+  window.addEventListener("load", function () {
+    startClock();
+    startGPS();
+    // Restore session
+    var saved = sessionStorage.getItem("attendx_user");
+    if (saved) {
+      var u = JSON.parse(saved);
+      state.employeeId   = u.employeeId;
+      state.employeeName = u.name;
+      showAttendancePage();
+      fetchStatus();
+    }
+  });
+
+  // ── CLOCK ──────────────────────────────────────────────
+  function startClock() {
+    function tick() {
+      var now = new Date();
+      document.getElementById("liveDate").textContent =
+        now.toLocaleDateString(undefined, { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+      document.getElementById("liveTime").textContent =
+        now.toLocaleTimeString(undefined, { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // ── GPS ────────────────────────────────────────────────
+  function startGPS() {
+    if (!navigator.geolocation) {
+      setGPSText("GPS not supported", false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      function(pos) {
+        state.gpsLat   = pos.coords.latitude.toFixed(6);
+        state.gpsLng   = pos.coords.longitude.toFixed(6);
+        state.gpsReady = true;
+        setGPSText("GPS: " + state.gpsLat + ", " + state.gpsLng, true);
+      },
+      function() {
+        setGPSText("GPS unavailable — proceeding without location", false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  function setGPSText(text, active) {
+    document.getElementById("gpsText").textContent = text;
+    document.getElementById("gpsDot").classList.toggle("active", active);
+  }
+
+  // ── CAMERA ─────────────────────────────────────────────
+  async function startCamera() {
+    try {
+      state.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      var video = document.getElementById("videoEl");
+      video.srcObject = state.stream;
+      video.classList.remove("hidden");
+      document.getElementById("cameraPlaceholder").classList.add("hidden");
+      document.getElementById("capturedImg").classList.add("hidden");
+      document.getElementById("captureBtn").style.display = "";
+      document.getElementById("retakeBtn").style.display  = "none";
+    } catch (err) {
+      // Camera denied — user can still upload
+      document.getElementById("videoEl").classList.add("hidden");
+      document.getElementById("cameraPlaceholder").classList.remove("hidden");
+    }
+  }
+
+  function stopCamera() {
+    if (state.stream) {
+      state.stream.getTracks().forEach(function(t){ t.stop(); });
+      state.stream = null;
+    }
+  }
+
+  function capturePhoto() {
+    var video  = document.getElementById("videoEl");
+    var canvas = document.getElementById("snapCanvas");
+    canvas.width  = video.videoWidth  || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    state.photoBase64 = canvas.toDataURL("image/jpeg", 0.75);
+
+    var img = document.getElementById("capturedImg");
+    img.src = state.photoBase64;
+    img.classList.remove("hidden");
+    video.classList.add("hidden");
+    document.getElementById("captureBtn").style.display = "none";
+    document.getElementById("retakeBtn").style.display  = "";
+    document.getElementById("cameraPlaceholder").classList.add("hidden");
+    stopCamera();
+  }
+
+  function retakePhoto() {
+    state.photoBase64 = null;
+    document.getElementById("capturedImg").classList.add("hidden");
+    document.getElementById("retakeBtn").style.display = "none";
+    startCamera();
+  }
+
+  function handleUpload(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      state.photoBase64 = e.target.result;
+      var img = document.getElementById("capturedImg");
+      img.src = state.photoBase64;
+      img.classList.remove("hidden");
+      document.getElementById("videoEl").classList.add("hidden");
+      document.getElementById("cameraPlaceholder").classList.add("hidden");
+      document.getElementById("captureBtn").style.display = "none";
+      document.getElementById("retakeBtn").style.display  = "";
+      stopCamera();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── LOGIN ──────────────────────────────────────────────
+  async function doLogin() {
+    var id = document.getElementById("employeeIdInput").value.trim();
+    if (!id) { showAlert("loginAlert", "error", "Please enter your Employee ID."); return; }
+
+    setLoginLoading(true);
+    clearAlert("loginAlert");
+
+    try {
+      var res = await fetch(API_URL + "?action=login&employeeId=" + encodeURIComponent(id));
+      var data = await res.json();
+
+      if (data.success) {
+        state.employeeId   = data.employeeId;
+        state.employeeName = data.name;
+        sessionStorage.setItem("attendx_user", JSON.stringify({ employeeId: data.employeeId, name: data.name }));
+        showAttendancePage();
+        fetchStatus();
+      } else {
+        showAlert("loginAlert", "error", data.message || "Login failed.");
+      }
+    } catch (err) {
+      showAlert("loginAlert", "error", "Cannot reach server. Check your API URL.");
+    } finally {
+      setLoginLoading(false);
+    }
+  }
+
+  function setLoginLoading(on) {
+    var btn = document.getElementById("loginBtn");
+    btn.disabled = on;
+    btn.innerHTML = on
+      ? '<span class="spinner"></span> Verifying…'
+      : 'Log In';
+  }
+
+  // ── LOGOUT ─────────────────────────────────────────────
+  function doLogout() {
+    stopCamera();
+    sessionStorage.removeItem("attendx_user");
+    Object.assign(state, { employeeId: null, employeeName: null, checkedIn: false, checkedOut: false, photoBase64: null });
+    document.getElementById("employeeIdInput").value = "";
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("attendancePage").classList.add("hidden");
+    clearAlert("loginAlert");
+  }
+
+  // ── SHOW ATTENDANCE PAGE ───────────────────────────────
+  function showAttendancePage() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("attendancePage").classList.remove("hidden");
+
+    // Fill employee info
+    document.getElementById("empName").textContent      = state.employeeName;
+    document.getElementById("empIdDisplay").textContent = "ID: " + state.employeeId;
+    document.getElementById("empAvatar").textContent    = (state.employeeName || "?")[0].toUpperCase();
+
+    startCamera();
+    startGPS();
+  }
+
+  // ── FETCH STATUS ───────────────────────────────────────
+  async function fetchStatus() {
+    try {
+      var res  = await fetch(API_URL + "?action=status&employeeId=" + encodeURIComponent(state.employeeId));
+      var data = await res.json();
+      if (data.success) {
+        state.checkedIn  = data.checkedIn;
+        state.checkedOut = data.checkedOut;
+        updateButtons();
+      }
+    } catch (e) { /* silent */ }
+  }
+
+  function updateButtons() {
+    var ciBtn = document.getElementById("checkInBtn");
+    var coBtn = document.getElementById("checkOutBtn");
+    var cam   = document.getElementById("cameraSection");
+
+    // Check-In chip
+    var ciChip = document.getElementById("chipCheckIn");
+    var coChip = document.getElementById("chipCheckOut");
+
+    if (state.checkedIn) {
+      ciBtn.disabled = true;
+      ciChip.textContent = "Check-In ✓";
+      ciChip.className = "chip chip-done";
+      cam.style.display = "none"; // hide camera after check-in
+      stopCamera();
+    } else {
+      ciBtn.disabled = false;
+      ciChip.textContent = "Check-In —";
+      ciChip.className = "chip chip-pend";
+      cam.style.display = "";
+    }
+
+    if (state.checkedOut) {
+      coBtn.disabled = true;
+      coChip.textContent = "Check-Out ✓";
+      coChip.className = "chip chip-done";
+    } else if (!state.checkedIn) {
+      coBtn.disabled = true;
+      coChip.textContent = "Check-Out —";
+      coChip.className = "chip chip-pend";
+    } else {
+      coBtn.disabled = false;
+      coChip.textContent = "Check-Out —";
+      coChip.className = "chip chip-pend";
+    }
+  }
+
+  // ── CHECK-IN ───────────────────────────────────────────
+  async function doCheckIn() {
+    clearAlert("attendAlert");
+    var now = new Date();
+
+    setActionLoading("checkInBtn", true, "Checking In…");
+
+    var payload = {
+      action:      "checkin",
+      employeeId:  state.employeeId,
+      date:        formatDate(now),
+      time:        formatTime(now),
+      latitude:    state.gpsLat  || "",
+      longitude:   state.gpsLng  || "",
+      imageBase64: state.photoBase64 || ""
+    };
+
+    try {
+      var res  = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+
+      if (data.success) {
+        state.checkedIn = true;
+        updateButtons();
+        showAlert("attendAlert", "success", "✔ Check-in recorded at " + payload.time);
+      } else {
+        showAlert("attendAlert", "error", data.message || "Check-in failed.");
+      }
+    } catch (err) {
+      showAlert("attendAlert", "error", "Network error. Please try again.");
+    } finally {
+      setActionLoading("checkInBtn", false, "Check In");
+    }
+  }
+
+  // ── CHECK-OUT ──────────────────────────────────────────
+  async function doCheckOut() {
+    clearAlert("attendAlert");
+    var now = new Date();
+
+    setActionLoading("checkOutBtn", true, "Checking Out…");
+
+    var payload = {
+      action:     "checkout",
+      employeeId: state.employeeId,
+      time:       formatTime(now),
+      latitude:   state.gpsLat  || "",
+      longitude:  state.gpsLng  || ""
+    };
+
+    try {
+      var res  = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+
+      if (data.success) {
+        state.checkedOut = true;
+        updateButtons();
+        showAlert("attendAlert", "success", "✔ Check-out recorded at " + payload.time);
+      } else {
+        showAlert("attendAlert", "error", data.message || "Check-out failed.");
+      }
+    } catch (err) {
+      showAlert("attendAlert", "error", "Network error. Please try again.");
+    } finally {
+      setActionLoading("checkOutBtn", false, "Check Out");
+    }
+  }
+
+  // ── BUTTON LOADING HELPERS ─────────────────────────────
+  function setActionLoading(id, on, label) {
+    var btn = document.getElementById(id);
+    btn.disabled = on;
+    var spinnerClass = id === "checkOutBtn" ? "spinner spinner-dark" : "spinner";
+    btn.innerHTML = on
+      ? '<span class="' + spinnerClass + '"></span> ' + label
+      : (id === "checkInBtn" ? "Check In" : "Check Out");
+  }
+
+  // ── ALERT HELPERS ──────────────────────────────────────
+  function showAlert(id, type, message) {
+    var el = document.getElementById(id);
+    var icon = type === "success" ? "✔" : type === "info" ? "ℹ" : "✖";
+    el.innerHTML =
+      '<span class="alert-icon">' + icon + '</span>' +
+      '<span>' + message + '</span>';
+    el.className = "alert alert-" + type;
+    el.classList.remove("hidden");
+  }
+  function clearAlert(id) {
+    var el = document.getElementById(id);
+    el.className = "hidden";
+    el.innerHTML = "";
+  }
+
+  // ── DATE/TIME FORMATTERS ───────────────────────────────
+  function formatDate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + dd;
+  }
+  function formatTime(d) {
+    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  // ── ENTER KEY ON LOGIN ─────────────────────────────────
+  document.getElementById("employeeIdInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") doLogin();
+  });
+</script>
+
+</body>
+</html>
